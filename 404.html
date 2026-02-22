@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - 页面走丢了</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+SC:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-secondary: #12121a;
+      --fg: #e8e8ec;
+      --muted: #6b6b7a;
+      --accent-cyan: #00f5d4;
+      --accent-coral: #ff6b6b;
+      --accent-gold: #ffd93d;
+      --card: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mono {
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Canvas Background */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* Grid Overlay */
+    .grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0,245,212,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,212,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Main Content */
+    .main-content {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    /* Glitch 404 */
+    .glitch-wrapper {
+      position: relative;
+    }
+
+    .glitch {
+      font-size: clamp(8rem, 25vw, 16rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--fg);
+      position: relative;
+      text-shadow: 
+        0 0 20px rgba(0,245,212,0.3),
+        0 0 40px rgba(0,245,212,0.2);
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glitch::before {
+      color: var(--accent-coral);
+      animation: glitch-1 2.5s infinite linear alternate-reverse;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+      transform: translateX(-2px);
+    }
+
+    .glitch::after {
+      color: var(--accent-cyan);
+      animation: glitch-2 2.5s infinite linear alternate-reverse;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+      transform: translateX(2px);
+    }
+
+    @keyframes glitch-1 {
+      0%, 90%, 100% { transform: translateX(-2px); }
+      92% { transform: translateX(12px) skewX(-2deg); }
+      94% { transform: translateX(-8px); }
+      96% { transform: translateX(5px) skewX(1deg); }
+    }
+
+    @keyframes glitch-2 {
+      0%, 90%, 100% { transform: translateX(2px); }
+      91% { transform: translateX(-10px) skewX(2deg); }
+      93% { transform: translateX(6px); }
+      95% { transform: translateX(-4px) skewX(-1deg); }
+    }
+
+    /* Floating shapes */
+    .floating-shape {
+      position: absolute;
+      opacity: 0.6;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .shape-1 {
+      top: -20%;
+      left: -10%;
+      width: 200px;
+      height: 200px;
+      border: 2px solid var(--accent-cyan);
+      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+      animation-delay: 0s;
+    }
+
+    .shape-2 {
+      bottom: -15%;
+      right: -5%;
+      width: 150px;
+      height: 150px;
+      border: 2px solid var(--accent-coral);
+      transform: rotate(45deg);
+      animation-delay: -2s;
+    }
+
+    .shape-3 {
+      top: 30%;
+      right: 5%;
+      width: 80px;
+      height: 80px;
+      border: 2px solid var(--accent-gold);
+      border-radius: 50%;
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    /* Text styles */
+    .subtitle {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--muted);
+      margin-top: 1.5rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .description {
+      max-width: 500px;
+      text-align: center;
+      color: var(--muted);
+      margin-top: 1rem;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 1rem 2.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), #00c4a7);
+      color: var(--bg);
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 40px rgba(0,245,212,0.3);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      transform: translateY(-3px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    /* Scan line effect */
+    .scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.1) 0px,
+        rgba(0,0,0,0.1) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      opacity: 0.3;
+    }
+
+    /* Decorative elements */
+    .corner-decoration {
+      position: fixed;
+      width: 100px;
+      height: 100px;
+      border: 1px solid var(--border);
+      z-index: 5;
+    }
+
+    .corner-tl {
+      top: 2rem;
+      left: 2rem;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    .corner-br {
+      bottom: 2rem;
+      right: 2rem;
+      border-left: none;
+      border-top: none;
+    }
+
+    /* Status indicator */
+    .status {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      z-index: 10;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-coral);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    /* Entrance animations */
+    .animate-in {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    @keyframes slideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mouse follower */
+    .mouse-glow {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0,245,212,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .glitch::before,
+      .glitch::after,
+      .floating-shape,
+      .status-dot {
+        animation: none;
+      }
+      .animate-in {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+      .btn:hover {
+        transform: none;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .corner-decoration {
+        display: none;
+      }
+      .status {
+        bottom: 1rem;
+        left: 1rem;
+      }
+      .btn-group {
+        flex-direction: column;
+        width: 100%;
+      }
+      .btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="grid-overlay"></div>
+  <div class="scanlines"></div>
+  <div class="mouse-glow" id="mouseGlow"></div>
+
+  <div class="corner-decoration corner-tl"></div>
+  <div class="corner-decoration corner-br"></div>
+
+  <main class="main-content">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+
+    <div class="glitch-wrapper animate-in">
+      <h1 class="glitch mono" data-text="404">404</h1>
+    </div>
+
+    <p class="subtitle mono animate-in delay-1">Page Not Found</p>
+
+    <p class="description animate-in delay-2">
+      你所寻找的页面已迷失在数字虚空中。<br>
+      也许它从未存在，又或许它已消散于时间的缝隙。
+    </p>
+
+    <div class="btn-group animate-in delay-3">
+      <button class="btn btn-primary" onclick="goHome()" aria-label="返回首页">
+        返回首页
+      </button>
+      <button class="btn btn-secondary" onclick="goBack()" aria-label="返回上一页">
+        返回上页
+      </button>
+    </div>
+  </main>
+
+  <div class="status animate-in delay-4">
+    <span class="status-dot"></span>
+    <span class="mono">ERROR_CODE: 404 | STATUS: LOST</span>
+  </div>
+
+  <script>
+    // Initialize variables first
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    const mouseGlow = document.getElementById('mouseGlow');
+    
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let particles = [];
+    let mouseX = width / 2;
+    let mouseY = height / 2;
+    let animationId = null;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Resize canvas
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Particle class
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.5;
+        this.speedY = (Math.random() - 0.5) * 0.5;
+        this.opacity = Math.random() * 0.5 + 0.2;
+        this.hue = Math.random() > 0.5 ? 168 : 0; // cyan or coral
+      }
+
+      update() {
+        // Mouse attraction
+        const dx = mouseX - this.x;
+        const dy = mouseY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        if (dist < 200 && dist > 0) {
+          const force = (200 - dist) / 200 * 0.02;
+          this.speedX += (dx / dist) * force;
+          this.speedY += (dy / dist) * force;
+        }
+
+        // Apply speed with damping
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.speedX *= 0.99;
+        this.speedY *= 0.99;
+
+        // Boundary check
+        if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+          this.reset();
+        }
+      }
+
+      draw() {
+        const safeSize = Math.max(0.1, this.size);
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, safeSize, 0, Math.PI * 2);
+        
+        if (this.hue === 168) {
+          ctx.fillStyle = `rgba(0, 245, 212, ${this.opacity})`;
+        } else {
+          ctx.fillStyle = `rgba(255, 107, 107, ${this.opacity})`;
+        }
+        ctx.fill();
+      }
+    }
+
+    // Initialize particles
+    function initParticles() {
+      const count = Math.min(100, Math.floor((width * height) / 15000));
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+    initParticles();
+
+    // Draw connections
+    function drawConnections() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 120) {
+            const opacity = (1 - dist / 120) * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(0, 245, 212, ${opacity})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // Animation loop
+    function animate() {
+      if (prefersReducedMotion) {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => p.draw());
+        return;
+      }
+
+      ctx.fillStyle = 'rgba(10, 10, 15, 0.1)';
+      ctx.fillRect(0, 0, width, height);
+
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      drawConnections();
+
+      animationId = requestAnimationFrame(animate);
+    }
+
+    // Start animation
+    animate();
+
+    // Mouse tracking
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      
+      mouseGlow.style.left = mouseX + 'px';
+      mouseGlow.style.top = mouseY + 'px';
+    });
+
+    document.addEventListener('mouseleave', () => {
+      mouseGlow.style.opacity = '0';
+    });
+
+    document.addEventListener('mouseenter', () => {
+      mouseGlow.style.opacity = '1';
+    });
+
+    // Touch support
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        mouseX = e.touches[0].clientX;
+        mouseY = e.touches[0].clientY;
+      }
+    });
+
+    // Button functions
+    function goHome() {
+      window.location.href = '/';
+    }
+
+    function goBack() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = '/';
+      }
+    }
+
+    // Keyboard accessibility
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        goHome();
+      }
+    });
+
+    // Click ripple effect
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        const rect = this.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.style.cssText = `
+          position: absolute;
+          background: rgba(255,255,255,0.3);
+          border-radius: 50%;
+          transform: scale(0);
+          animation: ripple 0.6s linear;
+          pointer-events: none;
+        `;
+        
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        
+        this.style.position = 'relative';
+        this.appendChild(ripple);
+        
+        setTimeout(() => ripple.remove(), 600);
+      });
+    });
+
+    // Add ripple keyframes
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes ripple {
+        to {
+          transform: scale(4);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Reinit particles on resize
+    window.addEventListener('resize', () => {
+      initParticles();
+    });
+  </script>
+</body>
+</html>
